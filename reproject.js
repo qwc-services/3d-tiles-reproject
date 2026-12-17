@@ -15,6 +15,7 @@ import {Vector3, Vector4, Matrix3, Matrix4} from "three";
 
 import ReprojectI3DM from "./reproject_i3dm.js";
 import ReprojectB3DM from "./reproject_b3dm.js";
+import ReprojectGLB from "./reproject_glb.js";
 
 // Projection definitions
 proj4.defs("EPSG:4326", "+proj=longlat +datum=WGS84 +no_defs");
@@ -250,6 +251,14 @@ async function reprojectTileContent(entry, srcDir, dstDir, targetCrs, recomputeB
                 console.log(`▶ Transforming ${srcB3dm}...`);
                 reprojector.process(srcB3dm, dstB3dm, targetCrs, transform, upAxis);
             }
+        } else if (uri.endsWith(".glb")) {
+            const reprojector = new ReprojectGLB();
+            for (const file of fs.readdirSync(contentSrcDir).filter(f => f.endsWith(".glb"))) {
+                const srcGlb = path.join(contentSrcDir, file);
+                const dstGlb = path.join(contentDstDir, file);
+                console.log(`▶ Transforming ${srcGlb}...`);
+                reprojector.process(srcGlb, dstGlb, targetCrs, transform, upAxis);
+            }
         }
     } else if (uri.endsWith(".json")) {
         const srcTilesetJson = path.join(contentSrcDir, path.basename(uri));
@@ -270,6 +279,8 @@ async function reprojectTileContent(entry, srcDir, dstDir, targetCrs, recomputeB
             reprojector = new ReprojectI3DM();
         } else if (uri.endsWith(".b3dm")) {
             reprojector = new ReprojectB3DM();
+        } else if (uri.endsWith(".glb")) {
+            reprojector = new ReprojectGLB();
         } else {
             console.log(`✘ Skipping unsupported format: ${path.extname(src3dm)}`);
             return;
